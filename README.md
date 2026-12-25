@@ -86,7 +86,7 @@ The `Bash` hook reads the command as text. It does not know which files a comman
 | `mv archived/src /tmp/trash` | `mv` is not checked |
 | `find archived/ -name "*.bak" -delete` | No `rm`, `rmdir` or `unlink` word |
 | `rm -rf \` with `  archived/src` on the next line | The command is also split at newlines, so the line with `rm` does not name the directory (a backslash line continuation) |
-| `rm -rf Archived/src` | The match is case-sensitive. On a case-insensitive disk (the macOS default) `Archived/` is the same directory as `archived/`, so this deletes `archived/src` |
+| `rm -rf Archived/src` | The match is case-sensitive. On a case-insensitive disk (the macOS default) `Archived/` is the same directory as `archived/`, so this deletes `archived/src`. `Write` and `Edit` have the same gap |
 
 The same goes for scripts in other languages (for example Python's `shutil.rmtree`), output redirection such as `: > archived/notes.md`, and any tool other than `Bash`, `Write` and `Edit`. The flag file is not protected either: a `Bash` call that creates `~/.cache/archive-first/disabled` is allowed.
 
@@ -106,7 +106,7 @@ Treat the hooks as a guard against an accidental `rm`, not as a sandbox.
 - **`jq`** on your `PATH`. The hooks use it to read the tool call and to write the deny response. If `jq` is missing, the hooks exit without denying anything, so **nothing is blocked**.
 - A POSIX shell with `grep`, `sed` and `tr`.
 
-The hooks use no macOS-specific commands. One difference remains: the `Bash` hook splits at `&&` and `||` with `sed 's/&&/\n/g'`, which relies on GNU sed reading `\n` in the replacement as a newline. BSD sed (as on macOS) probably does not, so those two splits may not happen there: more harmless commands, such as `rm tmp.txt && ls archived/`, may be denied, but no extra deletions get through. This has not been tested on macOS.
+The hooks use no macOS-specific commands. One difference remains: the `Bash` hook splits at `&&` and `||` with `sed 's/&&/\n/g'`, which relies on GNU sed reading `\n` in the replacement as a newline. BSD sed (as on macOS) probably does not, so those two splits may not happen there. More harmless commands, such as `rm tmp.txt && ls archived/`, may then be denied, and a deletion written right after the operator without a space, such as `cd build&&rm -rf archived/src`, may be allowed: if `\n` comes out as the letter `n`, `&&rm` turns into `nrm`, which is not the word `rm`. This has not been tested on macOS.
 
 ## Background
 
