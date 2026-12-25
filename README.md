@@ -8,7 +8,7 @@ This plugin adds three layers of protection for files in `archive/` or `archived
 
 | Layer | Mechanism | How |
 |-------|-----------|-----|
-| **PreToolUse hook** | Blocks destructive commands | Denies any `rm`, `rmdir`, or `unlink` targeting `archive/` or `archived/` paths (regex `archived?/` — trailing slash required to avoid false positives on `git archive` or `tar archive.tar`) |
+| **PreToolUse hook** | Blocks destructive commands | Denies any `rm`, `rmdir`, or `unlink` targeting `archive/` or `archived/` paths, including the whole directory without a trailing slash (`rm -rf ./archived`). `git archive` and file names such as `archive.tar` do not count |
 | **PostToolUse hook** | Auto-locks archived files | Applies macOS `chflags uchg` (immutable flag) after every Bash command |
 | **Slash commands** | Manual archive/unlock | `/archive-first:archive` and `/archive-first:unlock` |
 
