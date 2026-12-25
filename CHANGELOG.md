@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- The Bash hook again denies deleting the whole directory. Since 2.2.0 it only matched `archive/` and `archived/` with a trailing slash, so `rm -rf ./archived` and `rm -rf archive` were allowed; 2.1.1 denied the `archived` form. It now also matches `archived` as a whole name anywhere in the same command as `rm`/`rmdir`/`unlink`, and `archive` as a whole name after the delete word. `git archive HEAD > a.tar && rm tmp.txt` and `rm archive.tar` are still allowed (#3).
+- Splitting the command at `&&` and `||` no longer depends on GNU sed writing a newline for `\n` in a replacement (#3).
+
+### Added
+- `tests/test_hooks.sh` checks what the Bash hook denies and allows (#3).
+
 ## [2.2.0] - 2026-05-11
 
 ### Changed
