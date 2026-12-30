@@ -1,7 +1,7 @@
 #!/bin/bash
 # Feeds sample Bash tool calls to the Bash hook in hooks/hooks.json and checks its decision.
 # The sample commands are only passed to the hook as text; none of them is executed.
-# Run from anywhere: bash tests/test_hooks.sh   (needs jq)
+# Run from anywhere: bash tests/test_bash_hook.sh   (needs jq)
 
 set -u
 

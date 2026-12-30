@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Splitting the command at `&&` and `||` no longer depends on GNU sed writing a newline for `\n` in a replacement (#3).
 
 ### Added
-- `tests/test_hooks.sh` checks what the Bash hook denies and allows (#3).
+- `tests/test_bash_hook.sh` checks what the Bash hook denies and allows (#3).
 
 ## [2.2.0] - 2026-05-11
 
