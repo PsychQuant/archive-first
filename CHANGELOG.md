@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `tests/test_bash_hook.sh` checks what the Bash hook denies and allows (#3).
 
+### Documentation
+- README rewritten to match what 2.2.0 ships: the command names (`archive-files`, `archived-lock`, `archived-unlock`), the three PreToolUse hooks (`Bash`, `Write`, `Edit`), the `~/.cache/archive-first/disabled` toggle, the `jq` requirement, and what text matching lets through or blocks by mistake (including line continuations and differently cased folder names). Drops the 1.x PostToolUse `chflags` lock and the macOS-only requirement (#1).
+
 ## [2.2.0] - 2026-05-11
 
 ### Changed
