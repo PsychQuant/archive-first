@@ -11,8 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- The Bash hook again denies deleting the whole directory. Since 2.2.0 it only matched `archive/` and `archived/` with a trailing slash, so `rm -rf ./archived` and `rm -rf archive` were allowed; 2.1.1 denied the `archived` form. It now also matches `archived` as a whole name anywhere in the same command as `rm`/`rmdir`/`unlink`, and `archive` as a whole name after the delete word. `git archive HEAD > a.tar && rm tmp.txt` and `rm archive.tar` are still allowed (#3).
+- Splitting the command at `&&` and `||` no longer depends on GNU sed writing a newline for `\n` in a replacement (#3).
+
+### Added
+- `tests/test_bash_hook.sh` checks what the Bash hook denies and allows (#3).
+
 ### Documentation
-- README rewritten to match what 2.2.0 ships: the command names (`archive-files`, `archived-lock`, `archived-unlock`), the three PreToolUse hooks (`Bash`, `Write`, `Edit`), the `~/.cache/archive-first/disabled` toggle, the `jq` requirement, and what text matching lets through or blocks by mistake (including line continuations, quoted or differently cased folder names, and the `Bash` hook's reliance on GNU sed for the `&&`/`||` split). Drops the 1.x PostToolUse `chflags` lock and the macOS-only requirement (#1).
+- README describes the new `Bash` rule, the whole-directory deletions it still lets through (`archive` without a slash before the delete word, such as `find ./archive -exec rm -rf {} +`) and the harmless commands it now denies (such as `git commit -m "rm old archive"`) (#3).
+- README rewritten to match what 2.2.0 ships: the command names (`archive-files`, `archived-lock`, `archived-unlock`), the three PreToolUse hooks (`Bash`, `Write`, `Edit`), the `~/.cache/archive-first/disabled` toggle, the `jq` requirement, and what text matching lets through or blocks by mistake (including line continuations and differently cased folder names). Drops the 1.x PostToolUse `chflags` lock and the macOS-only requirement (#1).
 
 ## [2.2.0] - 2026-05-11
 

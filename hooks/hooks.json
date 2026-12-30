@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -f ~/.cache/archive-first/disabled ] && exit 0; COMMAND=$(jq -r '.tool_input.command // empty'); if echo \"$COMMAND\" | tr ';' '\\n' | sed 's/&&/\\n/g' | sed 's/||/\\n/g' | grep -wE '(rm|rmdir|unlink)' | grep -qE 'archived?/'; then jq -n '{hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"deny\",permissionDecisionReason:\"Blocked: destructive command targeting archive/ or archived/ directory. Use /archive-first:archived-unlock to disable protection first.\"}}'; else exit 0; fi"
+            "command": "[ -f ~/.cache/archive-first/disabled ] && exit 0; COMMAND=$(jq -r '.tool_input.command // empty'); if echo \"$COMMAND\" | sed 's/&&/;/g' | sed 's/||/;/g' | tr ';' '\\n' | grep -wE '(rm|rmdir|unlink)' | grep -qE 'archived?/|(^|[^[:alnum:]_.-])archived([^[:alnum:]_.-]|$)|(^|[^[:alnum:]_-])(rm|rmdir|unlink)[[:space:]](.*[^[:alnum:]_.-])?archive([^[:alnum:]_.-]|$)'; then jq -n '{hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"deny\",permissionDecisionReason:\"Blocked: destructive command targeting archive/ or archived/ directory. Use /archive-first:archived-unlock to disable protection first.\"}}'; else exit 0; fi"
           }
         ]
       },
