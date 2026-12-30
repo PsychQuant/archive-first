@@ -8,13 +8,13 @@ The plugin adds three PreToolUse hooks. Each one looks at a tool call before Cla
 
 | Hook (tool) | Denies | How it decides |
 |-------------|--------|----------------|
-| `Bash` | `rm`, `rmdir` or `unlink` commands that mention a path in `archive/` or `archived/`, or the whole directory without a trailing slash (`rm -rf ./archived`) | Splits the command text at `;`, `&&`, `\|\|` and newlines, then denies if any piece contains `rm`, `rmdir` or `unlink` as a whole word **and** one of these: the text `archive/` or `archived/`; the whole name `archived` anywhere in the piece; the whole name `archive` after the `rm`, `rmdir` or `unlink`. A name that touches a letter, digit, `_`, `.` or `-` is not whole, so `rm archive.tar` is allowed, and so is `git archive HEAD \| xargs rm` |
+| `Bash` | `rm`, `rmdir` or `unlink` commands that mention a path in `archive/` or `archived/`, or the whole directory without a trailing slash (`rm -rf ./archived`) | Splits the command text at `;`, `&&`, `\|\|` and newlines, then denies if any piece contains `rm`, `rmdir` or `unlink` as a whole word **and** one of these: the text `archive/` or `archived/`; the whole name `archived` anywhere in the piece; the whole name `archive` after `rm`, `rmdir` or `unlink` plus a space. A name that touches a letter, digit, `_`, `.` or `-` is not whole, so `rm archive.tar` is allowed, and so is `git archive HEAD \| xargs rm` |
 | `Write` | Creating or overwriting a file inside an `archive/` or `archived/` directory | The file path contains `/archive/` or `/archived/` |
 | `Edit` | Editing a file inside an `archive/` or `archived/` directory | Same path rule as `Write` |
 
 Only these three tools are checked. There is no PostToolUse hook and no file flag: since 2.0.0 the plugin no longer uses `chflags`, so archived files are protected only while changes go through these hooks. You, your editor and other programs can still change or delete them.
 
-> Both `archive/` (preferred for new directories — matches `git archive`, macOS Archive Utility, Gmail) and `archived/` (legacy, still common) receive identical protection. See the [Archive-First Defense blog post](https://che-cheng.vercel.app/blog/vibe-coding-data-loss) Naming Note section for the design history.
+> Both `archive/` (preferred for new directories — matches `git archive`, macOS Archive Utility, Gmail) and `archived/` (legacy, still common) are protected. They differ only in the `Bash` hook, and only when no slash follows the name: `archived` counts anywhere in the same piece as the `rm`, `archive` only after the `rm`, because `archive` is also an ordinary word (see [Limits](#limits-the-hooks-match-text-not-effects)). See the [Archive-First Defense blog post](https://che-cheng.vercel.app/blog/vibe-coding-data-loss) Naming Note section for the design history.
 
 ## Commands
 
@@ -79,6 +79,7 @@ The `Bash` hook reads the command as text. It does not know which files a comman
 
 | Command | Why it gets through |
 |---------|---------------------|
+| `find ./archive -exec rm -rf {} +` or `ls -d archive \| xargs rm -rf` | `archive` without a slash counts only after `rm`, `rmdir` or `unlink`, and here it comes first. The same commands with `archived` are denied |
 | `d=archived; rm -rf "$d/src"` | The path is in a variable |
 | `cd archived/; rm -rf ./*` | The piece with `rm` does not name the directory |
 | `mv archived/src /tmp/trash` | `mv` is not checked |
@@ -93,7 +94,10 @@ The same goes for scripts in other languages (for example Python's `shutil.rmtre
 | Command or path | Why it is denied |
 |-----------------|------------------|
 | `echo "never rm anything in archived/"` | The text contains the word `rm` and `archived/` |
-| `docker run --rm -v "$PWD/archive/:/data" alpine ls /data` | `--rm` counts as the word `rm` |
+| `docker run --rm -v "$PWD/archive/:/data" alpine ls /data` | `--rm` counts as the word `rm`. With `archived` it is denied without the slash too (`"$PWD/archived:/data"`) |
+| `git commit -m "rm old archive"` | The message has `archive` after the word `rm` |
+| `rm -f tmp.txt & git archive HEAD > a.tar` or `rm -v tmp.txt \| tee archive` | A single `&` or `\|` does not split the command, so `archive` comes after `rm` in the same piece |
+| `rm "archive 2.zip"` | The space ends the name, so `archive` counts as a whole name |
 | `rm -f build/old.log my-archive/README.txt` | `my-archive/` ends in `archive/` |
 | `Write`/`Edit` to `docs/archive/2024-notes.md` | Any directory named `archive` or `archived` is protected, not only baselines made by `/archive-first:archive-files` |
 
