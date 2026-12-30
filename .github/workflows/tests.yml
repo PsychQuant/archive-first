@@ -20,3 +20,4 @@ jobs:
         with:
           persist-credentials: false
       - run: bash tests/test_hooks.sh
+      - run: bash tests/test_bash_hook.sh
